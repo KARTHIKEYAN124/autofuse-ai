@@ -1,26 +1,20 @@
 """Persistence for the fixed, public CPU demonstration."""
 import json
 import os
-import ssl
+import logging
 from contextlib import contextmanager
-from urllib.parse import unquote, urlsplit
 
 
 @contextmanager
 def database():
-    from pg8000.dbapi import connect
+    import certifi
+    import psycopg
 
-    url = urlsplit(os.environ["DATABASE_URL"])
-    connection = connect(
-        user=unquote(url.username), password=unquote(url.password),
-        host=url.hostname, port=url.port or 5432, database=url.path.lstrip("/"),
-        ssl_context=ssl.create_default_context(), timeout=10,
-    )
-    try:
+    with psycopg.connect(
+        os.environ["DATABASE_URL"], sslmode="verify-full",
+        sslrootcert=certifi.where(), connect_timeout=10, prepare_threshold=None,
+    ) as connection:
         yield connection.cursor()
-        connection.commit()
-    finally:
-        connection.close()
 
 
 def cache():
@@ -36,12 +30,14 @@ def readiness():
         with database() as cursor:
             cursor.execute("SELECT 1")
             checks["database"] = cursor.fetchone()[0] == 1
-    except Exception:
+    except Exception as error:
+        logging.warning("Postgres readiness failed: %s", type(error).__name__)
         checks["database"] = False
     try:
         with cache() as client:
             checks["redis"] = client.ping()
-    except Exception:
+    except Exception as error:
+        logging.warning("Redis readiness failed: %s", type(error).__name__)
         checks["redis"] = False
     return {"status": "ok" if all(checks.values()) else "degraded", "checks": checks}
 
