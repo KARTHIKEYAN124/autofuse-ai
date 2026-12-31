@@ -19,6 +19,7 @@ if sys.platform == "linux":
     ctypes.CDLL(str(native / "libgomp.so.1"), mode=ctypes.RTLD_GLOBAL)
     app.execution.__path__.append(str(native))
 
+from app import hosted
 from app.api.routes import graphs, execution, tuning
 from app.tuning import dataset, model
 from app.tuning.search import generate_configs, Strategy
@@ -50,22 +51,28 @@ app.include_router(execution.router, prefix="/api/v1", dependencies=protected)
 training = threading.Lock()
 
 
+@app.get("/api/v1/health/ready", dependencies=protected)
+def ready():
+    return hosted.readiness()
+
+
 @app.get("/api/v1/tuning/status", dependencies=protected)
 def status():
+    train()
     return tuning.tuning_status()
 
 
 @app.get("/api/v1/tuning/history", dependencies=protected)
 def history():
+    train()
     return tuning.experiment_history(30)
 
 
 @app.post("/api/v1/tuning/train", dependencies=protected)
 def train():
-    """Train once per instance on a fixed, bounded set of real observations."""
-    with training:
-        if model.PredictionModel.load().available:
-            return {"trained": False, "model": model.model_status()}
+    """Initialize a fixed, bounded model on real observations."""
+    def build():
+        dataset.DATASET_PATH.unlink(missing_ok=True)
         configs = [
             config
             for operation in ("add", "multiply", "relu")
@@ -73,7 +80,11 @@ def train():
             for config in generate_configs(operation, size, 2)
         ]
         dataset.collect_dataset(configs, repetitions=3)
-        return tuning.train(tuning.TrainRequest())
+        tuning.train(tuning.TrainRequest())
+
+    with training:
+        trained = hosted.snapshot(build)
+        return {"trained": trained, "model": model.model_status()}
 
 
 @app.post("/api/v1/tuning/tune/{strategy}", dependencies=protected)

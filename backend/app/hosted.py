@@ -1,0 +1,88 @@
+"""Persistence for the fixed, public CPU demonstration."""
+import json
+import os
+import ssl
+from contextlib import contextmanager
+from urllib.parse import unquote, urlsplit
+
+
+@contextmanager
+def database():
+    from pg8000.dbapi import connect
+
+    url = urlsplit(os.environ["DATABASE_URL"])
+    connection = connect(
+        user=unquote(url.username), password=unquote(url.password),
+        host=url.hostname, port=url.port or 5432, database=url.path.lstrip("/"),
+        ssl_context=ssl.create_default_context(), timeout=10,
+    )
+    try:
+        yield connection.cursor()
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def cache():
+    from redis import Redis
+
+    url = os.getenv("REDIS_URL") or os.environ["KV_URL"]
+    return Redis.from_url(url, socket_timeout=3, socket_connect_timeout=3)
+
+
+def readiness():
+    checks = {}
+    try:
+        with database() as cursor:
+            cursor.execute("SELECT 1")
+            checks["database"] = cursor.fetchone()[0] == 1
+    except Exception:
+        checks["database"] = False
+    try:
+        with cache() as client:
+            checks["redis"] = client.ping()
+    except Exception:
+        checks["redis"] = False
+    return {"status": "ok" if all(checks.values()) else "degraded", "checks": checks}
+
+
+def snapshot(build):
+    """Serialize initialization across cold starts, storing one model per version."""
+    from app.tuning import dataset, model
+
+    paths = (dataset.DATASET_PATH, model.METADATA_PATH, model.MODEL_PATH)
+    if model.MODEL_PATH.exists():
+        return False
+    if not os.getenv("DATABASE_URL"):
+        build()
+        return True
+    key = "autofuse:cpu:v1"
+    payload = None
+    try:
+        with cache() as client:
+            payload = client.get(key)
+    except Exception:
+        pass  # PostgreSQL remains authoritative when Redis is unavailable.
+    trained = False
+    if not payload:
+        with database() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(508121)")
+            cursor.execute("CREATE TABLE IF NOT EXISTS autofuse_snapshots (id text PRIMARY KEY, payload text NOT NULL)")
+            cursor.execute("SELECT payload FROM autofuse_snapshots WHERE id = %s", (key,))
+            row = cursor.fetchone()
+            if row:
+                payload = row[0]
+            else:
+                build()
+                payload = json.dumps([path.read_text() for path in paths])
+                cursor.execute("INSERT INTO autofuse_snapshots VALUES (%s, %s)", (key, payload))
+                trained = True
+        try:
+            with cache() as client:
+                client.setex(key, 3600, payload)
+        except Exception:
+            pass
+    if not trained:
+        for path, content in zip(paths, json.loads(payload), strict=True):
+            path.write_text(content)
+    return trained
