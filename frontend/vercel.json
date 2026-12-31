@@ -1,9 +1,12 @@
 {
-    "buildCommand":  "npm run build",
-    "devCommand":  "npm run dev",
-    "installCommand":  "npm ci",
-    "framework":  "nextjs",
-    "regions":  [
-                    "iad1"
-                ]
+  "buildCommand": "npm run build",
+  "devCommand": "npm run dev",
+  "installCommand": "npm ci",
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_API_URL": "https://autofuse-graph-api.vercel.app"
+    }
+  }
 }

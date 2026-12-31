@@ -249,3 +249,4 @@ Deployment limitations:
 ## Private repository and hosting
 - Private GitHub repository created at https://github.com/KARTHIKEYAN124/autofuse-ai.
 - Railway project creation blocked by expired trial.
+- Vercel graph demo at https://autofuse-ai-theta.vercel.app using https://autofuse-graph-api.vercel.app. Native compute, training, PostgreSQL and Redis remain local. The initial API deployment briefly served repository files. Static output is now restricted to public/ and source paths checked returned 404.
