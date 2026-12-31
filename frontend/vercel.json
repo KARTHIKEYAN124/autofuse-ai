@@ -4,5 +4,5 @@
   "installCommand": "npm ci",
   "framework": "nextjs",
   "regions": ["iad1"],
-  "public": true
+  "public": false
 }
