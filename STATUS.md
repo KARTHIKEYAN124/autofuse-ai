@@ -262,3 +262,8 @@ Deployment limitations:
 - Browser WebGPU runs a fused add/multiply/ReLU kernel. Verified against a CPU reference on Intel graphics. No hosted CUDA/Triton worker is connected.
 - Basic includes graph analysis, benchmarks, WebGPU and tuning through 65,536 elements. Stripe sandbox Pro (EUR 9/month) enables vector-add tuning up to 1,000,000 elements. The API checks the subscription directly with Stripe for larger requests.
 - Test access is browser-scoped with a 90-day Redis session. Production billing is intentionally disabled. Live launch needs account recovery, customer identity, production Stripe provisioning and checkout lifecycle validation.
+
+## Subscription activation and cloud GPU
+- Completed Stripe sandbox checkout, verified the resulting Pro session with a validated 1,000,000-element tuning run, and received a customer portal session. Stripe remains in test mode. Live mode requires an activated Stripe account and matching live credentials.
+- Added Modal T4 worker and cloud gateway for CUDA and Triton with a shared 10-run daily cap. Cloud options remain disabled without an authenticated worker. Browser WebGPU remains independent.
+- Fixed degenerate fused benchmark inputs so numerical verification includes positive and zero results.

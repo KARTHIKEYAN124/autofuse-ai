@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -7,10 +7,11 @@ import { Button } from "@/app/components/ui/button";
 
 export default function Plans() {
   const [pro, setPro] = useState<boolean | null>(null);
+  const [sandbox, setSandbox] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
-    api<{pro:boolean}>("/billing/plan").then(data => setPro(data.pro))
+    api<{pro:boolean; test_mode:boolean}>("/billing/plan").then(data => { setPro(data.pro); setSandbox(data.test_mode); })
       .catch(() => setError("Could not verify your plan. Refresh to retry."));
   }, []);
   async function openBilling() {
@@ -26,9 +27,9 @@ export default function Plans() {
     }
   }
   return <section className="mx-auto max-w-4xl py-10">
-    <p className="font-mono text-xs uppercase tracking-widest text-cyan-300">Stripe sandbox</p>
+    <p className="font-mono text-xs uppercase tracking-widest text-cyan-300">{pro === null ? "Plans" : sandbox ? "Stripe sandbox" : "Stripe billing"}</p>
     <h1 className="mt-4 text-4xl font-semibold">Choose a plan</h1>
-    <p className="mt-4 text-slate-400">Test checkout only. No real charges. Pro access stays in this browser for up to 90 days while your test subscription is active.</p>
+    <p className="mt-4 text-slate-400">{pro !== null && (sandbox ? "Test checkout only. No real charges." : "Renews monthly until canceled.")} Pro access stays in this browser for up to 90 days while your test subscription is active.</p>
     <div className="mt-8 grid gap-5 md:grid-cols-2">
       <article className="flex flex-col rounded-2xl border border-slate-800 bg-slate-900 p-7">
         <h2 className="text-xl">Basic {pro === false && "· Current plan"}</h2>
@@ -39,8 +40,8 @@ export default function Plans() {
       <article className="flex flex-col rounded-2xl border border-cyan-400/60 bg-slate-900 p-7">
         <h2 className="text-xl text-cyan-300">Pro {pro && "· Current plan"}</h2>
         <p className="my-6 text-4xl font-semibold">€9 <span className="text-sm font-normal text-slate-400">/ month</span></p>
-        <ul className="mb-8 flex-1 space-y-3 text-sm text-slate-300"><li>Everything in Basic</li><li>Vector addition tuning up to 1,000,000 elements</li><li>Monthly test subscription, cancel in Stripe</li></ul>
-        <Button onClick={openBilling} disabled={busy || pro === null}>{busy ? "Opening Stripe…" : pro ? "Manage subscription" : "Try Pro in test mode"}</Button>
+        <ul className="mb-8 flex-1 space-y-3 text-sm text-slate-300"><li>Everything in Basic</li><li>Vector addition tuning up to 1,000,000 elements</li><li>Monthly subscription, cancel in Stripe</li></ul>
+        <Button onClick={openBilling} disabled={busy || pro === null}>{busy ? "Opening Stripe…" : pro ? "Manage subscription" : sandbox ? "Try Pro in test mode" : "Subscribe to Pro"}</Button>
         {pro && <Link className="mt-4 text-center text-sm text-cyan-300" href="/optimization">Open AI optimization</Link>}
       </article>
     </div>

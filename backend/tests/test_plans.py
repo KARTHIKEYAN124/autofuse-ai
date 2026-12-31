@@ -25,3 +25,12 @@ def test_subscription_requires_paid_active_sandbox():
     checkout.subscription.status = "active"
     checkout.payment_status = "unpaid"
     assert not active(checkout)
+
+
+def test_sandbox_cannot_unlock_live_mode(monkeypatch):
+    monkeypatch.setenv("AUTOFUSE_BILLING_MODE", "live")
+    checkout = SimpleNamespace(livemode=False, status="complete", payment_status="paid",
+                               metadata={"plan": "autofuse-pro-9"}, subscription=SimpleNamespace(status="active"))
+    assert not active(checkout)
+    checkout.livemode = True
+    assert active(checkout)
