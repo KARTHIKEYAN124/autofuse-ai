@@ -13,14 +13,14 @@ export async function benchmarkGPU() {
     const output = device.createBuffer({ size: input.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
     const readback = device.createBuffer({ size: input.byteLength, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(source, 0, input);
-    const module = device.createShaderModule({ code: `
+    const shader = device.createShaderModule({ code: `
       @group(0) @binding(0) var<storage, read> x: array<f32>;
       @group(0) @binding(1) var<storage, read_write> y: array<f32>;
       @compute @workgroup_size(256)
       fn main(@builtin(global_invocation_id) id: vec3<u32>) {
         y[id.x] = max(0.0, (x[id.x] + 0.5) * 1.5);
       }` });
-    const pipeline = await device.createComputePipelineAsync({ layout: "auto", compute: { module, entryPoint: "main" } });
+    const pipeline = await device.createComputePipelineAsync({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
     const bindings = device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
       entries: [source, output].map((buffer, binding) => ({ binding, resource: { buffer } })),

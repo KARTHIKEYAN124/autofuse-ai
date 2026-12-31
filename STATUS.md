@@ -256,3 +256,9 @@ Deployment limitations:
 - Neon PostgreSQL and Upstash Redis connected on free plans. Readiness verified both services. PostgreSQL holds the fixed model snapshot, Redis caches it and retains up to 100 recent tuning measurements shared by demo visitors.
 - Verified native add with one and two threads. XGBoost trained on 12 measured CPU observations in production. This small demo is not representative of performance on other machines.
 - GPU execution and full local experiment management remain outside the hosted demo.
+
+## Expanded training, WebGPU and sandbox plans
+- Verified the v2 XGBoost snapshot on Vercel with 224 measured configurations (7 operations, 16 sizes and 2 thread counts). Larger Pro inputs extrapolate beyond training coverage.
+- Browser WebGPU runs a fused add/multiply/ReLU kernel. Verified against a CPU reference on Intel graphics. No hosted CUDA/Triton worker is connected.
+- Basic includes graph analysis, benchmarks, WebGPU and tuning through 65,536 elements. Stripe sandbox Pro (EUR 9/month) enables vector-add tuning up to 1,000,000 elements. The API checks the subscription directly with Stripe for larger requests.
+- Test access is browser-scoped with a 90-day Redis session. Production billing is intentionally disabled. Live launch needs account recovery, customer identity, production Stripe provisioning and checkout lifecycle validation.
