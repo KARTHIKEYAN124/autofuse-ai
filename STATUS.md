@@ -267,3 +267,6 @@ Deployment limitations:
 - Completed Stripe sandbox checkout, verified the resulting Pro session with a validated 1,000,000-element tuning run, and received a customer portal session. Stripe remains in test mode. Live mode requires an activated Stripe account and matching live credentials.
 - Added Modal T4 worker and cloud gateway for CUDA and Triton with a shared 10-run daily cap. Cloud options remain disabled without an authenticated worker. Browser WebGPU remains independent.
 - Fixed degenerate fused benchmark inputs so numerical verification includes positive and zero results.
+
+## Repository documentation
+- Added a root README with a first workload, benchmark interpretation, Windows setup, and development checks. Documented the distinction between local execution and hosted features.
