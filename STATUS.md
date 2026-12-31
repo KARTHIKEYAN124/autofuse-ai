@@ -250,3 +250,9 @@ Deployment limitations:
 - Private GitHub repository created at https://github.com/KARTHIKEYAN124/autofuse-ai.
 - Railway project creation blocked by expired trial.
 - Vercel graph demo at https://autofuse-ai-theta.vercel.app using https://autofuse-graph-api.vercel.app. Native compute, training, PostgreSQL and Redis remain local. The initial API deployment briefly served repository files. Static output is now restricted to public/ and source paths checked returned 404.
+
+## Vercel CPU deployment
+- Production API uses Python 3.12 and the Linux x86-64 OpenMP artifact from the native.yml workflow. Rebuild and refresh backend/native after C++ or Python ABI changes.
+- Neon PostgreSQL and Upstash Redis connected on free plans. Readiness verified both services. PostgreSQL holds the fixed model snapshot, Redis caches it and retains up to 100 recent tuning measurements shared by demo visitors.
+- Verified native add with one and two threads. XGBoost trained on 12 measured CPU observations in production. This small demo is not representative of performance on other machines.
+- GPU execution and full local experiment management remain outside the hosted demo.

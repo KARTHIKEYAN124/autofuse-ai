@@ -6,7 +6,7 @@ import threading
 import sys
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
@@ -63,9 +63,10 @@ def status():
 
 
 @app.get("/api/v1/tuning/history", dependencies=protected)
-def history():
+def history(limit: int = Query(30, ge=1, le=100)):
     train()
-    return tuning.experiment_history(30)
+    records = hosted.recent_runs(100) + list(reversed(dataset.load_observations()))
+    return {"observations": records[:limit], "total": len(records)}
 
 
 @app.post("/api/v1/tuning/train", dependencies=protected)
@@ -91,4 +92,7 @@ def train():
 def tune(strategy: Strategy, request: tuning.TuneRequest):
     if strategy == "ml_guided":
         train()
-    return tuning.tune(strategy, request.model_copy(update={"persist": False}))
+    result = tuning.tune(strategy, request.model_copy(update={"persist": False}))
+    if request.persist:
+        hosted.recent_runs(1, result["candidates"])
+    return result

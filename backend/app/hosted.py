@@ -24,6 +24,18 @@ def cache():
     return Redis.from_url(url, socket_timeout=3, socket_connect_timeout=3)
 
 
+def recent_runs(limit, observations=()):
+    """Keep the last 100 measured configurations separate from training data."""
+    key = "autofuse:runs:v1"
+    with cache() as client:
+        with client.pipeline() as pipe:
+            if observations:
+                pipe.lpush(key, *(json.dumps(record) for record in observations))
+                pipe.ltrim(key, 0, 99)
+            pipe.lrange(key, 0, limit - 1)
+            return [json.loads(row) for row in pipe.execute()[-1]]
+
+
 def readiness():
     checks = {}
     try:
