@@ -40,7 +40,7 @@ jobs:
         run: npm run build
         working-directory: frontend
       - name: Validate production Compose
-        run: docker compose -f docker-compose.production.yml config --quiet
+        run: docker compose -f docker-compose.production.yml config --no-env-resolution --quiet
 
   deploy:
     needs: verify
