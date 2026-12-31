@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         {process.env.NEXT_PUBLIC_API_URL === "https://autofuse-graph-api.vercel.app" && (
           <aside className="bg-slate-900 px-4 py-2 text-center text-sm text-cyan-100">
-            CPU demo · Graph analysis, OpenMP benchmarks and XGBoost tuning run on Vercel. GPU execution requires a separate worker.
+            CPU demo · Graph analysis, OpenMP benchmarks and XGBoost tuning run on Vercel. Choose WebGPU in Benchmarks to run on your device.
           </aside>
         )}
         {children}</body>

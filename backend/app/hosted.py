@@ -5,6 +5,22 @@ import logging
 from contextlib import contextmanager
 
 
+SNAPSHOT_KEY = "autofuse:cpu:v2"
+
+
+def training_configs():
+    """Cover both thread counts across the seven native operations."""
+    from app.tuning.search import generate_configs
+
+    for operation in ("add", "subtract", "multiply", "relu", "absolute", "reduce_sum", "matmul"):
+        sizes = range(8, 129, 8) if operation == "matmul" else (
+            128, 256, 512, 768, 1024, 1536, 2048, 3072,
+            4096, 6144, 8192, 12288, 16384, 24576, 32768, 65536,
+        )
+        for size in sizes:
+            yield from generate_configs(operation, size, 2)
+
+
 @contextmanager
 def database():
     import certifi
@@ -64,7 +80,7 @@ def snapshot(build):
     if not os.getenv("DATABASE_URL"):
         build()
         return True
-    key = "autofuse:cpu:v1"
+    key = SNAPSHOT_KEY
     payload = None
     try:
         with cache() as client:

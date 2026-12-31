@@ -22,7 +22,7 @@ if sys.platform == "linux":
 from app import hosted
 from app.api.routes import graphs, execution, tuning
 from app.tuning import dataset, model
-from app.tuning.search import generate_configs, Strategy
+from app.tuning.search import Strategy
 from app.core.security import authenticate, check_payload
 
 app = FastAPI()
@@ -73,15 +73,13 @@ def history(limit: int = Query(30, ge=1, le=100)):
 def train():
     """Initialize a fixed, bounded model on real observations."""
     def build():
-        dataset.DATASET_PATH.unlink(missing_ok=True)
-        configs = [
-            config
-            for operation in ("add", "multiply", "relu")
-            for size in (1024, 8192)
-            for config in generate_configs(operation, size, 2)
-        ]
-        dataset.collect_dataset(configs, repetitions=3)
-        tuning.train(tuning.TrainRequest())
+        import json
+
+        with dataset.DATASET_PATH.open("w", encoding="utf-8") as output:
+            for config in hosted.training_configs():
+                record = dataset.collect_observation(config, repetitions=3)
+                output.write(json.dumps(record, separators=(",", ":")) + "\n")
+        tuning.train(tuning.TrainRequest(min_samples=224))
 
     with training:
         trained = hosted.snapshot(build)
