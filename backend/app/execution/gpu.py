@@ -94,8 +94,10 @@ def _make_inputs(operation: str, size: int) -> tuple[np.ndarray, ...]:
     if not 1 <= size <= 1_000_000:
         raise ValueError("Elementwise size must be between 1 and 1,000,000.")
     values = np.linspace(-2, 2, size, dtype=np.float32)
-    if operation in {"add", "subtract", "multiply", "fused_add_multiply_relu"}:
-        return (values, values[::-1].copy(), values / 4 + 1) if operation == "fused_add_multiply_relu" else (values, values[::-1].copy())
+    if operation == "fused_add_multiply_relu":
+        return values, np.full_like(values, 0.5), values / 4 + 1
+    if operation in {"add", "subtract", "multiply"}:
+        return values, values[::-1].copy()
     return (values,)
 
 

@@ -19,7 +19,7 @@ if sys.platform == "linux":
     ctypes.CDLL(str(native / "libgomp.so.1"), mode=ctypes.RTLD_GLOBAL)
     app.execution.__path__.append(str(native))
 
-from app import billing, hosted
+from app import billing, cloud_gpu, hosted
 from app.api.routes import graphs, execution, tuning
 from app.tuning import dataset, model
 from app.tuning.search import Strategy
@@ -49,6 +49,7 @@ def analyze(request: graphs.GraphRequest):
 protected = [Depends(authenticate), Depends(check_payload)]
 app.include_router(execution.router, prefix="/api/v1", dependencies=protected)
 app.include_router(billing.router, prefix="/api/v1", dependencies=protected)
+app.include_router(cloud_gpu.router, prefix="/api/v1", dependencies=protected)
 training = threading.Lock()
 
 

@@ -1,4 +1,4 @@
-"""Browser-scoped Stripe sandbox subscriptions for the hosted workbench."""
+"""Browser-scoped Stripe subscriptions with explicit live-mode activation."""
 import os
 import re
 import secrets
@@ -11,12 +11,17 @@ router = APIRouter(prefix="/billing")
 PLANS = "https://autofuse-ai-theta.vercel.app/plans"
 
 
+def live():
+    return os.getenv("AUTOFUSE_BILLING_MODE") == "live"
+
+
 def client():
     from stripe import StripeClient
 
     key = os.getenv("STRIPE_SECRET_KEY", "")
-    if not key.startswith(("sk_test_", "rk_test_")):
-        raise HTTPException(503, "Stripe sandbox checkout is unavailable.")
+    prefixes = ("sk_live_", "rk_live_") if live() else ("sk_test_", "rk_test_")
+    if not key.startswith(prefixes):
+        raise HTTPException(503, "Stripe checkout is unavailable.")
     return StripeClient(key)
 
 
@@ -25,7 +30,7 @@ def session(request: Request):
     if not re.fullmatch(r"[a-zA-Z0-9_-]{43}", token):
         return None
     with cache() as redis:
-        identifier = redis.get("autofuse:billing:" + token)
+        identifier = redis.get(("autofuse:live:" if live() else "autofuse:billing:") + token)
     if not identifier:
         return None
     return client().v1.checkout.sessions.retrieve(
@@ -35,16 +40,17 @@ def session(request: Request):
 
 def active(checkout):
     return bool(
-        checkout and not checkout.livemode and checkout.status == "complete"
+        checkout and checkout.livemode == live() and checkout.status == "complete"
         and checkout.payment_status == "paid" and checkout.subscription
         and checkout.subscription.status == "active"
-        and checkout.metadata.get("plan") == "autofuse-pro-9"
+        and checkout.metadata and "plan" in checkout.metadata
+        and checkout.metadata["plan"] == "autofuse-pro-9"
     )
 
 
 @router.get("/plan")
 def plan(request: Request):
-    return {"pro": active(session(request)), "test_mode": True}
+    return {"pro": active(session(request)), "test_mode": not live()}
 
 
 @router.post("/checkout")
@@ -71,7 +77,7 @@ def checkout(request: Request):
             "success_url": PLANS + "?checkout=success",
             "cancel_url": PLANS,
         })
-        redis.setex("autofuse:billing:" + token, 90 * 86400, created.id)
+        redis.setex(("autofuse:live:" if live() else "autofuse:billing:") + token, 90 * 86400, created.id)
     return {"url": created.url, "token": token}
 
 
