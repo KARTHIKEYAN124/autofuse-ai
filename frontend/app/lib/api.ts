@@ -12,9 +12,10 @@ export type GPURuntime = { available: boolean; reason?: string };
 const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const session = typeof window !== "undefined" ? localStorage.getItem("autofuse-session") : null;
   const response = await fetch(`${API}/api/v1${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
+    headers: { "Content-Type": "application/json", ...(session ? { "X-AutoFuse-Session": session } : {}), ...init?.headers },
     cache: "no-store",
   });
   const body = await response.json();

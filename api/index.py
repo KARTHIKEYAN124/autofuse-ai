@@ -6,7 +6,7 @@ import threading
 import sys
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
@@ -19,7 +19,7 @@ if sys.platform == "linux":
     ctypes.CDLL(str(native / "libgomp.so.1"), mode=ctypes.RTLD_GLOBAL)
     app.execution.__path__.append(str(native))
 
-from app import hosted
+from app import billing, hosted
 from app.api.routes import graphs, execution, tuning
 from app.tuning import dataset, model
 from app.tuning.search import Strategy
@@ -30,7 +30,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://autofuse-ai-theta.vercel.app"],
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "X-AutoFuse-Session"],
 )
 
 
@@ -48,6 +48,7 @@ def analyze(request: graphs.GraphRequest):
 
 protected = [Depends(authenticate), Depends(check_payload)]
 app.include_router(execution.router, prefix="/api/v1", dependencies=protected)
+app.include_router(billing.router, prefix="/api/v1", dependencies=protected)
 training = threading.Lock()
 
 
@@ -87,10 +88,13 @@ def train():
 
 
 @app.post("/api/v1/tuning/tune/{strategy}", dependencies=protected)
-def tune(strategy: Strategy, request: tuning.TuneRequest):
+def tune(strategy: Strategy, request: tuning.TuneRequest, http: Request):
+    large = request.size > 65536
+    if large and not billing.active(billing.session(http)):
+        raise HTTPException(402, "Choose Pro under Plans for more than 65,536 elements.")
     if strategy == "ml_guided":
         train()
-    result = tuning.tune(strategy, request.model_copy(update={"persist": False}))
+    result = tuning.run_tuning(strategy, request.model_copy(update={"persist": False}), pro=large)
     if request.persist:
         hosted.recent_runs(1, result["candidates"])
     return result

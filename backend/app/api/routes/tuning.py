@@ -63,8 +63,12 @@ def collect(request: CollectRequest) -> dict:
 
 @router.post("/tune/{strategy}")
 def tune(strategy: Strategy, request: TuneRequest) -> dict:
+    return run_tuning(strategy, request)
+
+
+def run_tuning(strategy: Strategy, request: TuneRequest, *, pro: bool = False) -> dict:
     try:
-        validate_workload(request.operation, request.size, request.repetitions, request.max_threads, request.budget)
+        validate_workload(request.operation, request.size, request.repetitions, request.max_threads, request.budget, pro=pro)
         return optimize_configuration(
             request.operation, request.size, strategy, request.budget, request.top_k,
             request.max_threads, request.repetitions, request.seed, request.persist,

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BarChart3, Beaker, Blocks, BrainCircuit, Code2, History, Home, Menu, Network, X, Zap } from "lucide-react";
+import { Activity, BarChart3, Beaker, Blocks, BrainCircuit, Code2, CreditCard, History, Home, Menu, Network, X, Zap } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/app/lib/utils";
 import { Button } from "@/app/components/ui/button";
@@ -16,6 +16,7 @@ const navigation = [
   { href: "/comparison", label: "Performance comparison", icon: BarChart3 },
   { href: "/code", label: "Generated code", icon: Code2 },
   { href: "/simulation", label: "Simulation lab", icon: Beaker },
+  { href: "/plans", label: "Plans & billing", icon: CreditCard },
   { href: "/history", label: "Experiment history", icon: History },
 ];
 
@@ -30,7 +31,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     </header>
     <div className="flex">
       <aside className={cn("fixed inset-y-0 left-0 z-30 w-64 border-r border-slate-800 bg-slate-950 pt-16 transition-transform md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
-        <nav className="space-y-1 p-4">{navigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={() => setOpen(false)} className={cn("flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors", pathname === href ? "bg-cyan-400/10 font-medium text-cyan-300" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100")}><Icon size={16} />{label}</Link>)}</nav>
+        <nav className="max-h-[calc(100dvh-11rem)] overflow-y-auto space-y-1 p-4">{navigation.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={() => setOpen(false)} className={cn("flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors", pathname === href ? "bg-cyan-400/10 font-medium text-cyan-300" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100")}><Icon size={16} />{label}</Link>)}</nav>
         <div className="absolute bottom-0 w-full border-t border-slate-800 p-4"><p className="font-mono text-[10px] text-slate-600">CPU-FIRST · GPU OPTIONAL</p><p className="mt-2 text-xs leading-5 text-slate-500">Only measured results are displayed. GPU status is shown when unavailable.</p></div>
       </aside>
       {open && <button aria-label="Close navigation" className="fixed inset-0 z-20 bg-black/50 md:hidden" onClick={() => setOpen(false)} />}
