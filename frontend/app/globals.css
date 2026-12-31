@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #020617;
+  --color-foreground: #f1f5f9;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: #020617; }
+body { margin: 0; background: #020617; color: #f1f5f9; font-family: var(--font-geist-sans), Arial, sans-serif; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+::selection { background: rgba(34, 211, 238, 0.25); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; }
+::-webkit-scrollbar-track { background: #020617; }
+.react-flow__renderer { background: #0f172a; }
+.react-flow__controls { overflow: hidden; border: 1px solid #334155 !important; border-radius: 6px !important; box-shadow: none !important; }
+.react-flow__controls-button { background: #0f172a !important; border-bottom-color: #334155 !important; fill: #94a3b8 !important; }
+.react-flow__minimap { border: 1px solid #334155; border-radius: 6px; background: #020617 !important; }

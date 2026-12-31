@@ -1,0 +1,5 @@
+# Optional Phase 5 GPU runtimes. Install only with compatible NVIDIA hardware.
+# Select versions appropriate for your CUDA toolkit and Python version.
+cupy-cuda13x>=13.0
+triton>=3.0
+torch>=2.5

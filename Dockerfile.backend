@@ -1,0 +1,21 @@
+FROM python:3.12-slim AS build
+
+WORKDIR /app
+ENV PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake libgomp1 && rm -rf /var/lib/apt/lists/*
+COPY backend/requirements.txt ./
+RUN pip install --prefix=/install -r requirements.txt pybind11==3.0.2
+COPY backend ./backend
+RUN cd backend && cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release && cmake --build cpp/build --config Release --parallel 2
+
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8000 OMP_NUM_THREADS=4
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/* && useradd --uid 10001 --create-home autofuse
+WORKDIR /app
+COPY --from=build /install /usr/local
+COPY backend /app/backend
+COPY --from=build /app/backend/app/execution/autofuse_cpu*.so /app/backend/app/execution/
+USER autofuse
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"
+CMD ["sh", "-c", "cd backend && python -m app.db.migrate && python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --workers ${WEB_CONCURRENCY:-1}"]

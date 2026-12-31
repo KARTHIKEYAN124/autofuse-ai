@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "trained_at": "2026-12-30T18:41:50.900252+00:00",
+  "feature_names": [
+    "logical_cpu_count",
+    "cpu_frequency_mhz",
+    "cpu_l3_cache_bytes",
+    "gpu_available",
+    "gpu_shared_memory_bytes",
+    "tensor_elements",
+    "tensor_rank",
+    "tensor_largest_dimension",
+    "graph_nodes",
+    "graph_edges",
+    "graph_depth",
+    "input_bytes",
+    "intermediate_bytes",
+    "estimated_memory_bytes",
+    "total_flops",
+    "arithmetic_intensity",
+    "tile_size",
+    "threads",
+    "fusion_enabled",
+    "fused_operations",
+    "operation_matmul",
+    "operation_elementwise",
+    "operation_reduction"
+  ],
+  "model_type": "XGBoost regression on log1p(median_seconds)",
+  "observations": 16,
+  "evaluation": {
+    "train_samples": 12,
+    "test_samples": 4,
+    "rmse_seconds": 0.0012372718215938692,
+    "mae_seconds": 0.0007959965532791103,
+    "mape_percent": 165.90685898635675,
+    "r2_log_seconds": -0.0873545388314303,
+    "evaluation_split": "Random holdout from the real dataset; not an independent hardware benchmark."
+  },
+  "training": {
+    "max_depth": 3,
+    "eta": 0.08,
+    "nthread": 1,
+    "seed": 42
+  }
+}

@@ -1,0 +1,560 @@
+{
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.14.3",
+  "measurements": [
+    {
+      "operation": "matmul",
+      "input_shape": [
+        128,
+        128
+      ],
+      "input_elements": 16384,
+      "repetitions": 5,
+      "seed": 42,
+      "timing": "Median wall-clock kernel call; excludes input generation and NumPy validation.",
+      "memory": "Process working-set delta (Windows) and tracked native output/partial buffers.",
+      "results": [
+        {
+          "execution": "sequential",
+          "threads": 1,
+          "samples_seconds": [
+            1.4179285999998683,
+            0.0037752999996882863,
+            0.08466570000018692,
+            0.022328600000037113,
+            0.05725539999912144
+          ],
+          "median_seconds": 0.05725539999912144,
+          "min_seconds": 0.0037752999996882863,
+          "max_seconds": 1.4179285999998683,
+          "memory": {
+            "process_working_set_delta_bytes": 319488,
+            "native_output_buffer_bytes": 131072,
+            "native_peak_buffer_bytes": 655360
+          },
+          "numpy_validated": true,
+          "speedup": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        {
+          "execution": "openmp",
+          "threads": 2,
+          "samples_seconds": [
+            0.15875840000080643,
+            0.03292730000248412,
+            0.035250299999461276,
+            0.010086499998578802,
+            0.008032000001549022
+          ],
+          "median_seconds": 0.03292730000248412,
+          "min_seconds": 0.008032000001549022,
+          "max_seconds": 0.15875840000080643,
+          "memory": {
+            "process_working_set_delta_bytes": 192512,
+            "native_output_buffer_bytes": 131072,
+            "native_peak_buffer_bytes": 1310720
+          },
+          "numpy_validated": true,
+          "speedup": 1.7388428445333188,
+          "parallel_efficiency": 0.8694214222666594
+        },
+        {
+          "execution": "openmp",
+          "threads": 4,
+          "samples_seconds": [
+            0.03486899999916204,
+            0.0011873999974341132,
+            0.0016680000007909257,
+            0.0016434999997727573,
+            0.0006461000011768192
+          ],
+          "median_seconds": 0.0016434999997727573,
+          "min_seconds": 0.0006461000011768192,
+          "max_seconds": 0.03486899999916204,
+          "memory": {
+            "process_working_set_delta_bytes": 376832,
+            "native_output_buffer_bytes": 131072,
+            "native_peak_buffer_bytes": 1966080
+          },
+          "numpy_validated": true,
+          "speedup": 34.837480989983575,
+          "parallel_efficiency": 8.709370247495894
+        }
+      ]
+    },
+    {
+      "operation": "add",
+      "input_shape": [
+        1000000
+      ],
+      "input_elements": 1000000,
+      "repetitions": 5,
+      "seed": 42,
+      "timing": "Median wall-clock kernel call; excludes input generation and NumPy validation.",
+      "memory": "Process working-set delta (Windows) and tracked native output/partial buffers.",
+      "results": [
+        {
+          "execution": "sequential",
+          "threads": 1,
+          "samples_seconds": [
+            0.011157799999637064,
+            0.03729389999716659,
+            0.015421199997945223,
+            0.013866299999790499,
+            0.03358050000315416
+          ],
+          "median_seconds": 0.015421199997945223,
+          "min_seconds": 0.011157799999637064,
+          "max_seconds": 0.03729389999716659,
+          "memory": {
+            "process_working_set_delta_bytes": 8003584,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 41966080
+          },
+          "numpy_validated": true,
+          "speedup": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        {
+          "execution": "openmp",
+          "threads": 2,
+          "samples_seconds": [
+            0.013955800000985619,
+            0.013006399996811524,
+            0.008399800000916002,
+            0.015314799999032402,
+            0.009380999999848427
+          ],
+          "median_seconds": 0.013006399996811524,
+          "min_seconds": 0.008399800000916002,
+          "max_seconds": 0.015314799999032402,
+          "memory": {
+            "process_working_set_delta_bytes": 7884800,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 81966080
+          },
+          "numpy_validated": true,
+          "speedup": 1.1856624432376122,
+          "parallel_efficiency": 0.5928312216188061
+        },
+        {
+          "execution": "openmp",
+          "threads": 4,
+          "samples_seconds": [
+            0.13929819999975734,
+            0.029192800000600982,
+            0.03849469999840949,
+            0.06743999999889638,
+            0.02278909999949974
+          ],
+          "median_seconds": 0.03849469999840949,
+          "min_seconds": 0.02278909999949974,
+          "max_seconds": 0.13929819999975734,
+          "memory": {
+            "process_working_set_delta_bytes": 8118272,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 121966080
+          },
+          "numpy_validated": true,
+          "speedup": 0.4006057976444132,
+          "parallel_efficiency": 0.1001514494111033
+        }
+      ]
+    },
+    {
+      "operation": "subtract",
+      "input_shape": [
+        1000000
+      ],
+      "input_elements": 1000000,
+      "repetitions": 5,
+      "seed": 42,
+      "timing": "Median wall-clock kernel call; excludes input generation and NumPy validation.",
+      "memory": "Process working-set delta (Windows) and tracked native output/partial buffers.",
+      "results": [
+        {
+          "execution": "sequential",
+          "threads": 1,
+          "samples_seconds": [
+            0.28123670000059064,
+            0.10052370000266819,
+            0.10505919999923208,
+            0.04556159999992815,
+            0.04179690000091796
+          ],
+          "median_seconds": 0.10052370000266819,
+          "min_seconds": 0.04179690000091796,
+          "max_seconds": 0.28123670000059064,
+          "memory": {
+            "process_working_set_delta_bytes": 8003584,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 161966080
+          },
+          "numpy_validated": true,
+          "speedup": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        {
+          "execution": "openmp",
+          "threads": 2,
+          "samples_seconds": [
+            0.02447060000122292,
+            0.021899600000324426,
+            0.025560499998391606,
+            0.012860599999839906,
+            0.01720249999925727
+          ],
+          "median_seconds": 0.021899600000324426,
+          "min_seconds": 0.012860599999839906,
+          "max_seconds": 0.025560499998391606,
+          "memory": {
+            "process_working_set_delta_bytes": 7979008,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 201966080
+          },
+          "numpy_validated": true,
+          "speedup": 4.590207127124651,
+          "parallel_efficiency": 2.2951035635623254
+        },
+        {
+          "execution": "openmp",
+          "threads": 4,
+          "samples_seconds": [
+            1.4992889000022842,
+            0.1666339000003063,
+            0.5655224000001908,
+            0.28312889999870094,
+            0.04672759999812115
+          ],
+          "median_seconds": 0.28312889999870094,
+          "min_seconds": 0.04672759999812115,
+          "max_seconds": 1.4992889000022842,
+          "memory": {
+            "process_working_set_delta_bytes": 8118272,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 241966080
+          },
+          "numpy_validated": true,
+          "speedup": 0.3550457053417345,
+          "parallel_efficiency": 0.08876142633543363
+        }
+      ]
+    },
+    {
+      "operation": "multiply",
+      "input_shape": [
+        1000000
+      ],
+      "input_elements": 1000000,
+      "repetitions": 5,
+      "seed": 42,
+      "timing": "Median wall-clock kernel call; excludes input generation and NumPy validation.",
+      "memory": "Process working-set delta (Windows) and tracked native output/partial buffers.",
+      "results": [
+        {
+          "execution": "sequential",
+          "threads": 1,
+          "samples_seconds": [
+            0.1965252000009059,
+            0.02603129999988596,
+            0.03633160000026692,
+            0.007759500000247499,
+            0.0179865999998583
+          ],
+          "median_seconds": 0.02603129999988596,
+          "min_seconds": 0.007759500000247499,
+          "max_seconds": 0.1965252000009059,
+          "memory": {
+            "process_working_set_delta_bytes": 8003584,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 281966080
+          },
+          "numpy_validated": true,
+          "speedup": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        {
+          "execution": "openmp",
+          "threads": 2,
+          "samples_seconds": [
+            0.004806200002349215,
+            0.004275799998140428,
+            0.006198499999300111,
+            0.006089299997256603,
+            0.009358800001791678
+          ],
+          "median_seconds": 0.006089299997256603,
+          "min_seconds": 0.004275799998140428,
+          "max_seconds": 0.009358800001791678,
+          "memory": {
+            "process_working_set_delta_bytes": 7979008,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 321966080
+          },
+          "numpy_validated": true,
+          "speedup": 4.274924870118696,
+          "parallel_efficiency": 2.137462435059348
+        },
+        {
+          "execution": "openmp",
+          "threads": 4,
+          "samples_seconds": [
+            0.015078799999173498,
+            0.007949299997562775,
+            0.006491899999673478,
+            0.010328099997423124,
+            0.02437890000146581
+          ],
+          "median_seconds": 0.010328099997423124,
+          "min_seconds": 0.006491899999673478,
+          "max_seconds": 0.02437890000146581,
+          "memory": {
+            "process_working_set_delta_bytes": 8126464,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 361966080
+          },
+          "numpy_validated": true,
+          "speedup": 2.5204345432732844,
+          "parallel_efficiency": 0.6301086358183211
+        }
+      ]
+    },
+    {
+      "operation": "relu",
+      "input_shape": [
+        1000000
+      ],
+      "input_elements": 1000000,
+      "repetitions": 5,
+      "seed": 42,
+      "timing": "Median wall-clock kernel call; excludes input generation and NumPy validation.",
+      "memory": "Process working-set delta (Windows) and tracked native output/partial buffers.",
+      "results": [
+        {
+          "execution": "sequential",
+          "threads": 1,
+          "samples_seconds": [
+            0.005458100000396371,
+            0.007898200001363875,
+            0.008520999999745982,
+            0.0072803000002750196,
+            0.006848199998785276
+          ],
+          "median_seconds": 0.0072803000002750196,
+          "min_seconds": 0.005458100000396371,
+          "max_seconds": 0.008520999999745982,
+          "memory": {
+            "process_working_set_delta_bytes": 8003584,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 401966080
+          },
+          "numpy_validated": true,
+          "speedup": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        {
+          "execution": "openmp",
+          "threads": 2,
+          "samples_seconds": [
+            0.0038889999996172264,
+            0.004212600000755629,
+            0.005660400001943344,
+            0.003963200000725919,
+            0.0036946000000170898
+          ],
+          "median_seconds": 0.003963200000725919,
+          "min_seconds": 0.0036946000000170898,
+          "max_seconds": 0.005660400001943344,
+          "memory": {
+            "process_working_set_delta_bytes": 7970816,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 441966080
+          },
+          "numpy_validated": true,
+          "speedup": 1.8369751713114462,
+          "parallel_efficiency": 0.9184875856557231
+        },
+        {
+          "execution": "openmp",
+          "threads": 4,
+          "samples_seconds": [
+            0.006150500001240289,
+            0.004498800000874326,
+            0.004880699998466298,
+            0.004482899999857182,
+            0.00565420000202721
+          ],
+          "median_seconds": 0.004880699998466298,
+          "min_seconds": 0.004482899999857182,
+          "max_seconds": 0.006150500001240289,
+          "memory": {
+            "process_working_set_delta_bytes": 8130560,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 481966080
+          },
+          "numpy_validated": true,
+          "speedup": 1.4916507883219143,
+          "parallel_efficiency": 0.3729126970804786
+        }
+      ]
+    },
+    {
+      "operation": "absolute",
+      "input_shape": [
+        1000000
+      ],
+      "input_elements": 1000000,
+      "repetitions": 5,
+      "seed": 42,
+      "timing": "Median wall-clock kernel call; excludes input generation and NumPy validation.",
+      "memory": "Process working-set delta (Windows) and tracked native output/partial buffers.",
+      "results": [
+        {
+          "execution": "sequential",
+          "threads": 1,
+          "samples_seconds": [
+            0.01464019999912125,
+            0.006531299997732276,
+            0.005017300001782132,
+            0.005503500000486383,
+            0.003953299998102011
+          ],
+          "median_seconds": 0.005503500000486383,
+          "min_seconds": 0.003953299998102011,
+          "max_seconds": 0.01464019999912125,
+          "memory": {
+            "process_working_set_delta_bytes": 8003584,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 521966080
+          },
+          "numpy_validated": true,
+          "speedup": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        {
+          "execution": "openmp",
+          "threads": 2,
+          "samples_seconds": [
+            0.003284200000052806,
+            0.008428299999650335,
+            0.007073799999488983,
+            0.007516800000303192,
+            0.006223299998964649
+          ],
+          "median_seconds": 0.007073799999488983,
+          "min_seconds": 0.003284200000052806,
+          "max_seconds": 0.008428299999650335,
+          "memory": {
+            "process_working_set_delta_bytes": 7970816,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 561966080
+          },
+          "numpy_validated": true,
+          "speedup": 0.7780118183838899,
+          "parallel_efficiency": 0.38900590919194494
+        },
+        {
+          "execution": "openmp",
+          "threads": 4,
+          "samples_seconds": [
+            0.004939300000842195,
+            0.0045050999979139306,
+            0.0035102999972878024,
+            0.0033566999991307966,
+            0.004837000000406988
+          ],
+          "median_seconds": 0.0045050999979139306,
+          "min_seconds": 0.0033566999991307966,
+          "max_seconds": 0.004939300000842195,
+          "memory": {
+            "process_working_set_delta_bytes": 8122368,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 601966080
+          },
+          "numpy_validated": true,
+          "speedup": 1.221615503104206,
+          "parallel_efficiency": 0.3054038757760515
+        }
+      ]
+    },
+    {
+      "operation": "reduce_sum",
+      "input_shape": [
+        1000000
+      ],
+      "input_elements": 1000000,
+      "repetitions": 5,
+      "seed": 42,
+      "timing": "Median wall-clock kernel call; excludes input generation and NumPy validation.",
+      "memory": "Process working-set delta (Windows) and tracked native output/partial buffers.",
+      "results": [
+        {
+          "execution": "sequential",
+          "threads": 1,
+          "samples_seconds": [
+            0.001377099997625919,
+            0.001383200000418583,
+            0.0013446999982988928,
+            0.0012828999970224686,
+            0.0012878999987151474
+          ],
+          "median_seconds": 0.0013446999982988928,
+          "min_seconds": 0.0012828999970224686,
+          "max_seconds": 0.001383200000418583,
+          "memory": {
+            "process_working_set_delta_bytes": 0,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 601966120
+          },
+          "numpy_validated": true,
+          "speedup": 1.0,
+          "parallel_efficiency": 1.0
+        },
+        {
+          "execution": "openmp",
+          "threads": 2,
+          "samples_seconds": [
+            0.03493199999866192,
+            0.10253889999876264,
+            0.04836549999890849,
+            0.04742160000023432,
+            0.014827899998635985
+          ],
+          "median_seconds": 0.04742160000023432,
+          "min_seconds": 0.014827899998635985,
+          "max_seconds": 0.10253889999876264,
+          "memory": {
+            "process_working_set_delta_bytes": -28672,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 601966200
+          },
+          "numpy_validated": true,
+          "speedup": 0.028356276428721263,
+          "parallel_efficiency": 0.014178138214360632
+        },
+        {
+          "execution": "openmp",
+          "threads": 4,
+          "samples_seconds": [
+            0.062087499998597195,
+            0.015621599999576574,
+            0.005614300000161165,
+            0.013485899999068351,
+            0.0016857000009622425
+          ],
+          "median_seconds": 0.013485899999068351,
+          "min_seconds": 0.0016857000009622425,
+          "max_seconds": 0.062087499998597195,
+          "memory": {
+            "process_working_set_delta_bytes": 28672,
+            "native_output_buffer_bytes": 8000000,
+            "native_peak_buffer_bytes": 601966360
+          },
+          "numpy_validated": true,
+          "speedup": 0.0997115504632089,
+          "parallel_efficiency": 0.024927887615802224
+        }
+      ]
+    }
+  ]
+}
