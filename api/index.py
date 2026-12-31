@@ -1,4 +1,8 @@
-"""Read-only public demo using the existing graph engine."""
+"""Bounded CPU workbench for Vercel."""
+import os
+import ctypes
+import tempfile
+import threading
 import sys
 from pathlib import Path
 
@@ -6,7 +10,18 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from app.api.routes import graphs
+os.environ["AUTOFUSE_DATA_DIR"] = tempfile.mkdtemp(prefix="autofuse-")
+os.environ["OMP_NUM_THREADS"] = "2"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+if sys.platform == "linux":
+    import app.execution
+    native = Path(__file__).resolve().parents[1] / "backend" / "native"
+    ctypes.CDLL(str(native / "libgomp.so.1"), mode=ctypes.RTLD_GLOBAL)
+    app.execution.__path__.append(str(native))
+
+from app.api.routes import graphs, execution, tuning
+from app.tuning import dataset, model
+from app.tuning.search import generate_configs, Strategy
 from app.core.security import authenticate, check_payload
 
 app = FastAPI()
@@ -20,7 +35,7 @@ app.add_middleware(
 
 @app.get("/api/v1/health")
 def health():
-    return {"status": "ok", "service": "AutoFuse AI", "environment": "graph demo"}
+    return {"status": "ok", "service": "AutoFuse AI", "environment": "cpu demo"}
 
 
 @app.post("/api/v1/graphs/analyze", dependencies=[Depends(authenticate), Depends(check_payload)])
@@ -30,6 +45,39 @@ def analyze(request: graphs.GraphRequest):
     return graphs.analyze_graph(request)
 
 
-@app.api_route("/api/v1/{path:path}", methods=["GET", "POST"])
-def unavailable(path: str):
-    raise HTTPException(503, "This feature requires the full local AutoFuse backend.")
+protected = [Depends(authenticate), Depends(check_payload)]
+app.include_router(execution.router, prefix="/api/v1", dependencies=protected)
+training = threading.Lock()
+
+
+@app.get("/api/v1/tuning/status", dependencies=protected)
+def status():
+    return tuning.tuning_status()
+
+
+@app.get("/api/v1/tuning/history", dependencies=protected)
+def history():
+    return tuning.experiment_history(30)
+
+
+@app.post("/api/v1/tuning/train", dependencies=protected)
+def train():
+    """Train once per instance on a fixed, bounded set of real observations."""
+    with training:
+        if model.PredictionModel.load().available:
+            return {"trained": False, "model": model.model_status()}
+        configs = [
+            config
+            for operation in ("add", "multiply", "relu")
+            for size in (1024, 8192)
+            for config in generate_configs(operation, size, 2)
+        ]
+        dataset.collect_dataset(configs, repetitions=3)
+        return tuning.train(tuning.TrainRequest())
+
+
+@app.post("/api/v1/tuning/tune/{strategy}", dependencies=protected)
+def tune(strategy: Strategy, request: tuning.TuneRequest):
+    if strategy == "ml_guided":
+        train()
+    return tuning.tune(strategy, request.model_copy(update={"persist": False}))

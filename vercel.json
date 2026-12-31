@@ -1,5 +1,5 @@
 {
   "outputDirectory": "public",
   "rewrites": [{ "source": "/api/v1/(.*)", "destination": "/api/index" }],
-  "functions": { "api/index.py": { "includeFiles": "backend/app/**/*.py" } }
+  "functions": { "api/index.py": { "includeFiles": "backend/{app/**/*.py,native/*}" } }
 }

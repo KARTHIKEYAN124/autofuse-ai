@@ -12,7 +12,7 @@ from app.execution.benchmarks import run_benchmark
 from app.execution.gpu import run_gpu_benchmark
 from app.tuning.features import extract_features, feature_vector, hardware_metadata
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+DATA_DIR = Path(os.environ.get("AUTOFUSE_DATA_DIR", Path(__file__).resolve().parents[2] / "data"))
 DATASET_PATH = DATA_DIR / "benchmarks.jsonl"
 
 
